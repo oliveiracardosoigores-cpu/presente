@@ -14,9 +14,9 @@
     <div class="max-w-5xl mx-auto px-4 py-5 flex flex-col sm:flex-row justify-between items-center gap-4">
       <div>
         <h1 class="text-2xl font-bold tracking-tight">🎁 Amigo Oculto da Equipe</h1>
-        <p class="text-indigo-200 text-sm">Veja o que cada pessoa quer ganhar e cadastre sua dica!</p>
+        <p class="text-indigo-200 text-sm">Acesso restrito aos participantes com código ativo.</p>
       </div>
-      <button onclick="abrirModalAdmin()" class="text-xs bg-indigo-800 hover:bg-indigo-900 px-3 py-2 rounded-lg border border-indigo-500 transition">
+      <button type="button" onclick="abrirModalAdmin()" class="text-xs bg-indigo-800 hover:bg-indigo-900 px-3 py-2 rounded-lg border border-indigo-500 transition">
         ⚙️ Área do Organizador
       </button>
     </div>
@@ -24,58 +24,84 @@
 
   <main class="max-w-5xl mx-auto px-4 py-6 space-y-6">
 
-    <!-- Barra de Login por Código Individual -->
+    <!-- Acesso por Código Individual -->
     <section class="bg-white p-5 rounded-xl shadow-sm border border-slate-200">
       <div id="box-login" class="flex flex-col sm:flex-row items-center justify-between gap-4">
         <div>
-          <h2 class="font-semibold text-lg text-slate-800">Quer cadastrar ou editar seu presente?</h2>
-          <p class="text-sm text-slate-500">Digite o código individual que você recebeu do organizador.</p>
+          <h2 class="font-semibold text-lg text-slate-800">Digite seu código para ver o mural e editar seu presente</h2>
+          <p class="text-sm text-slate-500">Qualquer código ativo libera a visualização da lista e a edição apenas do seu card.</p>
         </div>
         <div class="flex w-full sm:w-auto gap-2">
-          <input type="text" id="input-codigo" placeholder="Ex: 4829" maxlength="8"
+          <input type="text" id="input-codigo" placeholder="Ex: 4A9Z" maxlength="8"
+            onkeydown="if(event.key === 'Enter') entrarComCodigo()"
             class="uppercase tracking-widest font-bold text-center border border-slate-300 rounded-lg px-4 py-2 w-full sm:w-40 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
-          <button onclick="entrarComCodigo()"
+          <button type="button" onclick="entrarComCodigo()"
             class="bg-indigo-600 hover:bg-indigo-700 text-white font-medium px-5 py-2 rounded-lg transition whitespace-nowrap">
             Entrar
           </button>
         </div>
       </div>
 
-      <!-- Área Logada do Participante (Oculta inicialmente) -->
-      <div id="box-edicao" class="hidden space-y-4">
+      <!-- Área Logada do Participante -->
+      <div id="box-edicao" class="hidden space-y-5">
         <div class="flex justify-between items-center border-b pb-3">
           <div>
-            <span class="text-xs uppercase font-bold text-indigo-600 bg-indigo-50 px-2 py-1 rounded">Modo de Edição Liberado</span>
+            <span class="text-xs uppercase font-bold text-indigo-600 bg-indigo-50 px-2 py-1 rounded">Acesso Liberado</span>
             <h2 class="text-xl font-bold mt-1">Olá, <span id="user-nome"></span>!</h2>
           </div>
-          <button onclick="sair()" class="text-sm text-slate-500 hover:text-red-600 underline">Sair</button>
+          <button type="button" onclick="sair()" class="text-sm text-slate-500 hover:text-red-600 underline">Sair e bloquear mural</button>
         </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div>
-            <label class="block text-sm font-medium text-slate-700 mb-1">O que você gostaria de ganhar? (Detalhes, tamanho, cor...)</label>
-            <textarea id="edit-texto" rows="3" placeholder="Ex: Camiseta preta básica tamanho M, ou livro de suspense..."
-              class="w-full border border-slate-300 rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-none"></textarea>
-          </div>
+        <!-- O que gostaria de ganhar -->
+        <div>
+          <label for="edit-texto" class="block text-sm font-semibold text-slate-700 mb-1">O que você gostaria de ganhar?</label>
+          <textarea id="edit-texto" rows="3" placeholder="Ex: Quero uma blusa preta tamanho M, fone sem fio ou livro de ficção..."
+            class="w-full border border-slate-300 rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-none"></textarea>
+        </div>
 
-          <div class="space-y-3">
-            <div>
-              <label class="block text-sm font-medium text-slate-700 mb-1">Link do produto (Shopee, Mercado Livre, Amazon...)</label>
-              <input type="url" id="edit-link" placeholder="https://shopee.com.br/..."
-                class="w-full border border-slate-300 rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-none" />
+        <!-- Até 3 Links Opcionais -->
+        <div>
+          <label class="block text-sm font-semibold text-slate-700 mb-2">Links de produtos (Opcional — até 3)</label>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+            <input type="url" id="edit-link-1" placeholder="Link 1 (Ex: Shopee, Mercado Livre...)"
+              class="w-full border border-slate-300 rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-none" />
+            <input type="url" id="edit-link-2" placeholder="Link 2 (Opcional)"
+              class="w-full border border-slate-300 rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-none" />
+            <input type="url" id="edit-link-3" placeholder="Link 3 (Opcional)"
+              class="w-full border border-slate-300 rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-none" />
+          </div>
+        </div>
+
+        <!-- Até 3 Fotos de Referência Opcionais -->
+        <div>
+          <label class="block text-sm font-semibold text-slate-700 mb-2">Fotos de referência (Opcional — até 3)</label>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div class="border border-slate-200 rounded-lg p-3 bg-slate-50 space-y-2">
+              <span class="text-xs font-semibold text-slate-600 block">Foto 1 (Opcional)</span>
+              <input type="file" id="edit-foto-1" accept="image/*"
+                class="w-full text-xs text-slate-500 file:mr-2 file:py-1.5 file:px-3 file:rounded file:border-0 file:font-semibold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100" />
+              <div id="preview-foto-1"></div>
             </div>
 
-            <div>
-              <label class="block text-sm font-medium text-slate-700 mb-1">Foto de referência (Opcional)</label>
-              <input type="file" id="edit-foto" accept="image/*"
-                class="w-full text-sm text-slate-500 file:mr-3 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100" />
+            <div class="border border-slate-200 rounded-lg p-3 bg-slate-50 space-y-2">
+              <span class="text-xs font-semibold text-slate-600 block">Foto 2 (Opcional)</span>
+              <input type="file" id="edit-foto-2" accept="image/*"
+                class="w-full text-xs text-slate-500 file:mr-2 file:py-1.5 file:px-3 file:rounded file:border-0 file:font-semibold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100" />
+              <div id="preview-foto-2"></div>
+            </div>
+
+            <div class="border border-slate-200 rounded-lg p-3 bg-slate-50 space-y-2">
+              <span class="text-xs font-semibold text-slate-600 block">Foto 3 (Opcional)</span>
+              <input type="file" id="edit-foto-3" accept="image/*"
+                class="w-full text-xs text-slate-500 file:mr-2 file:py-1.5 file:px-3 file:rounded file:border-0 file:font-semibold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100" />
+              <div id="preview-foto-3"></div>
             </div>
           </div>
         </div>
 
         <div class="flex justify-end items-center gap-3 pt-2">
           <span id="status-salvamento" class="text-sm text-emerald-600 font-medium hidden">✅ Sugestão salva com sucesso!</span>
-          <button id="btn-salvar" onclick="salvarMinhaSugestao()"
+          <button type="button" id="btn-salvar" onclick="salvarMinhaSugestao()"
             class="bg-emerald-600 hover:bg-emerald-700 text-white font-semibold px-6 py-2.5 rounded-lg shadow-sm transition">
             Salvar Minha Sugestão
           </button>
@@ -83,16 +109,23 @@
       </div>
     </section>
 
-    <!-- Mural Geral de Todos os Participantes -->
-    <section>
+    <!-- Mural Protegido (Só aparece após validar um código ativo) -->
+    <section id="secao-mural" class="hidden">
       <div class="flex items-center justify-between mb-4">
         <h2 class="text-xl font-bold text-slate-800">📋 Lista de Sugestões da Galera</h2>
-        <button onclick="carregarParticipantes()" class="text-sm text-indigo-600 hover:underline">🔄 Atualizar lista</button>
+        <button type="button" onclick="carregarParticipantes()" class="text-sm text-indigo-600 hover:underline">🔄 Atualizar lista</button>
       </div>
 
-      <div id="grid-participantes" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-        <p class="text-slate-500 text-sm col-span-full text-center py-8">Carregando participantes...</p>
-      </div>
+      <div id="grid-participantes" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+    </section>
+
+    <!-- Aviso quando não há código ativo inserido -->
+    <section id="aviso-bloqueado" class="bg-white rounded-xl border border-dashed border-slate-300 p-10 text-center space-y-2">
+      <p class="text-2xl">🔒</p>
+      <h3 class="text-lg font-bold text-slate-700">Lista de sugestões protegida</h3>
+      <p class="text-sm text-slate-500 max-w-md mx-auto">
+        Para visualizar as sugestões de presentes da equipe e cadastrar a sua, informe um código ativo no campo acima.
+      </p>
     </section>
   </main>
 
@@ -101,20 +134,20 @@
     <div class="bg-white rounded-xl max-w-lg w-full p-6 space-y-4 max-h-[90vh] overflow-y-auto">
       <div class="flex justify-between items-center border-b pb-3">
         <h3 class="text-lg font-bold">⚙️ Painel do Organizador</h3>
-        <button onclick="fecharModalAdmin()" class="text-slate-400 hover:text-slate-700 font-bold text-xl">&times;</button>
+        <button type="button" onclick="fecharModalAdmin()" class="text-slate-400 hover:text-slate-700 font-bold text-xl">&times;</button>
       </div>
 
       <div class="flex gap-2">
         <input type="text" id="novo-nome" placeholder="Nome do participante"
           class="flex-1 border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
-        <button onclick="cadastrarParticipante()"
+        <button type="button" onclick="cadastrarParticipante()"
           class="bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold px-4 py-2 rounded-lg">
           + Adicionar
         </button>
       </div>
 
       <div class="border-t pt-3">
-        <h4 class="text-xs font-bold uppercase text-slate-400 mb-2">Participantes & Códigos Gerados</h4>
+        <h4 class="text-xs font-bold uppercase text-slate-400 mb-2">Participantes & Códigos Ativos</h4>
         <div id="lista-admin" class="space-y-2 text-sm"></div>
       </div>
     </div>
@@ -132,12 +165,9 @@
     const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
     let participanteLogado = null;
     let todosParticipantes = [];
+    let adminAutenticado = false;
 
-    window.addEventListener('DOMContentLoaded', () => {
-      carregarParticipantes();
-    });
-
-    async function carregarParticipantes() {
+    async function buscarDadosSupabase() {
       const { data, error } = await supabaseClient
         .from('participantes')
         .select('*')
@@ -145,55 +175,157 @@
 
       if (error) {
         console.error(error);
-        document.getElementById('grid-participantes').innerHTML =
-          `<p class="text-red-500 col-span-full text-center">Erro ao conectar com o Supabase. Verifique se o script SQL foi executado e se a URL/Chave estão corretas.</p>`;
-        return;
+        throw new Error('Erro ao conectar com o Supabase. Verifique o SQL, a URL e a Chave.');
       }
 
       todosParticipantes = data || [];
-      renderizarMural();
-      renderizarListaAdmin();
+      return todosParticipantes;
+    }
+
+    async function carregarParticipantes() {
+      try {
+        await buscarDadosSupabase();
+
+        if (participanteLogado) {
+          const atualizado = todosParticipantes.find(p => p.id === participanteLogado.id);
+          if (atualizado) {
+            participanteLogado = atualizado;
+            renderizarPreviewsEdicao();
+          } else {
+            sair();
+            return;
+          }
+          renderizarMural();
+        }
+
+        if (adminAutenticado) {
+          renderizarListaAdmin();
+        }
+      } catch (err) {
+        alert(err.message);
+      }
+    }
+
+    function normalizarLink(valor) {
+      const limpo = (valor || '').trim();
+      if (!limpo) return '';
+      if (!limpo.startsWith('http://') && !limpo.startsWith('https://')) {
+        return 'https://' + limpo;
+      }
+      return limpo;
+    }
+
+    function renderizarPreviewsEdicao() {
+      if (!participanteLogado) return;
+      [1, 2, 3].forEach(idx => {
+        const url = participanteLogado[`foto_${idx}_url`];
+        const container = document.getElementById(`preview-foto-${idx}`);
+        if (!container) return;
+
+        if (url) {
+          container.innerHTML = `
+            <div class="flex items-center justify-between gap-2 pt-1">
+              <a href="${url}" target="_blank" rel="noopener noreferrer" class="flex items-center gap-2 text-xs text-indigo-600 hover:underline">
+                <img src="${url}" alt="Foto ${idx}" class="w-10 h-10 object-cover rounded border" />
+                <span>Foto atual ${idx}</span>
+              </a>
+              <button type="button" onclick="removerFoto(${idx})" class="text-xs text-red-600 hover:underline">Remover</button>
+            </div>
+          `;
+        } else {
+          container.innerHTML = `<span class="text-[11px] text-slate-400">Nenhuma foto enviada</span>`;
+        }
+      });
+    }
+
+    async function removerFoto(idx) {
+      if (!participanteLogado) return;
+      if (!confirm(`Remover a Foto ${idx}?`)) return;
+
+      const campo = `foto_${idx}_url`;
+      const { error } = await supabaseClient
+        .from('participantes')
+        .update({ [campo]: '' })
+        .eq('id', participanteLogado.id);
+
+      if (error) {
+        alert('Erro ao remover foto: ' + error.message);
+        return;
+      }
+
+      participanteLogado[campo] = '';
+      renderizarPreviewsEdicao();
+      await carregarParticipantes();
     }
 
     function renderizarMural() {
+      const secaoMural = document.getElementById('secao-mural');
+      const avisoBloqueado = document.getElementById('aviso-bloqueado');
       const grid = document.getElementById('grid-participantes');
+
+      if (!participanteLogado) {
+        secaoMural.classList.add('hidden');
+        avisoBloqueado.classList.remove('hidden');
+        grid.innerHTML = '';
+        return;
+      }
+
+      secaoMural.classList.remove('hidden');
+      avisoBloqueado.classList.add('hidden');
+
       if (todosParticipantes.length === 0) {
-        grid.innerHTML = `<p class="text-slate-500 col-span-full text-center py-8">Nenhum participante cadastrado ainda.</p>`;
+        grid.innerHTML = `<p class="text-slate-500 text-sm col-span-full text-center py-8">Nenhum participante cadastrado ainda.</p>`;
         return;
       }
 
       grid.innerHTML = todosParticipantes.map(p => {
-        const temDica = p.desejo_texto || p.desejo_link || p.desejo_foto_url;
-        const ehMeuCard = participanteLogado && participanteLogado.id === p.id;
+        const links = [p.link_1, p.link_2, p.link_3, p.desejo_link].map(normalizarLink).filter(Boolean);
+        const linksUnicos = [...new Set(links)];
+
+        const fotos = [p.foto_1_url, p.foto_2_url, p.foto_3_url, p.desejo_foto_url].filter(Boolean);
+        const fotosUnicas = [...new Set(fotos)];
+
+        const temDica = Boolean((p.desejo_texto || '').trim()) || linksUnicos.length > 0 || fotosUnicas.length > 0;
+        const ehMeuCard = participanteLogado.id === p.id;
 
         return `
           <div class="bg-white rounded-xl shadow-sm border ${ehMeuCard ? 'border-indigo-500 ring-2 ring-indigo-100' : 'border-slate-200'} overflow-hidden flex flex-col justify-between">
             <div>
-              ${p.desejo_foto_url ? `
-                <a href="${p.desejo_foto_url}" target="_blank" title="Clique para ampliar">
-                  <img src="${p.desejo_foto_url}" alt="Sugestão de ${p.nome}" class="w-full h-48 object-cover border-b border-slate-100" />
-                </a>
+              ${fotosUnicas.length > 0 ? `
+                <div class="grid ${fotosUnicas.length === 1 ? 'grid-cols-1' : fotosUnicas.length === 2 ? 'grid-cols-2' : 'grid-cols-3'} gap-0.5 bg-slate-100 border-b border-slate-100">
+                  ${fotosUnicas.map((url, i) => `
+                    <a href="${url}" target="_blank" rel="noopener noreferrer" title="Abrir foto ${i + 1}">
+                      <img src="${url}" alt="Referência ${i + 1} de ${p.nome}" class="w-full h-36 object-cover" />
+                    </a>
+                  `).join('')}
+                </div>
               ` : ''}
-              <div class="p-5">
-                <div class="flex justify-between items-start gap-2 mb-2">
+
+              <div class="p-5 space-y-3">
+                <div class="flex justify-between items-start gap-2">
                   <h3 class="font-bold text-lg text-slate-800">${p.nome}</h3>
                   ${ehMeuCard ? '<span class="text-[11px] bg-indigo-100 text-indigo-700 font-bold px-2 py-0.5 rounded">VOCÊ</span>' : ''}
                 </div>
 
                 ${temDica ? `
-                  <p class="text-slate-600 text-sm whitespace-pre-line">${p.desejo_texto || '<span class="italic text-slate-400">Sem descrição em texto.</span>'}</p>
+                  ${(p.desejo_texto || '').trim()
+                    ? `<p class="text-slate-600 text-sm whitespace-pre-line">${p.desejo_texto}</p>`
+                    : `<p class="text-slate-400 italic text-xs">Sem comentário em texto.</p>`
+                  }
                 ` : `
                   <p class="text-slate-400 italic text-sm">Ainda não cadastrou nenhuma dica de presente...</p>
                 `}
               </div>
             </div>
 
-            ${p.desejo_link ? `
-              <div class="px-5 pb-4 pt-1">
-                <a href="${p.desejo_link}" target="_blank" rel="noopener noreferrer"
-                  class="block w-full text-center bg-slate-800 hover:bg-slate-900 text-white text-sm font-medium py-2 px-3 rounded-lg transition">
-                  🔗 Ver Link do Presente
-                </a>
+            ${linksUnicos.length > 0 ? `
+              <div class="px-5 pb-4 pt-1 space-y-2">
+                ${linksUnicos.map((url, idx) => `
+                  <a href="${url}" target="_blank" rel="noopener noreferrer"
+                    class="block w-full text-center bg-slate-800 hover:bg-slate-900 text-white text-xs font-medium py-2 px-3 rounded-lg transition truncate">
+                    🔗 Abrir Link ${idx + 1}
+                  </a>
+                `).join('')}
               </div>
             ` : ''}
           </div>
@@ -201,33 +333,73 @@
       }).join('');
     }
 
-    function entrarComCodigo() {
+    async function entrarComCodigo() {
       const codigoDigitado = document.getElementById('input-codigo').value.trim().toUpperCase();
-      if (!codigoDigitado) return alert('Digite seu código!');
+      if (!codigoDigitado) return alert('Digite um código ativo para entrar!');
 
-      const encontrado = todosParticipantes.find(p => p.codigo.toUpperCase() === codigoDigitado);
-      if (!encontrado) {
-        return alert('Código inválido! Verifique com o organizador.');
+      try {
+        const lista = await buscarDadosSupabase();
+        const encontrado = lista.find(p => (p.codigo || '').toUpperCase() === codigoDigitado);
+        if (!encontrado) {
+          participanteLogado = null;
+          renderizarMural();
+          return alert('Código inválido ou inativo! Verifique com o organizador.');
+        }
+
+        participanteLogado = encontrado;
+        document.getElementById('box-login').classList.add('hidden');
+        document.getElementById('box-edicao').classList.remove('hidden');
+
+        document.getElementById('user-nome').textContent = encontrado.nome;
+        document.getElementById('edit-texto').value = encontrado.desejo_texto || '';
+        document.getElementById('edit-link-1').value = encontrado.link_1 || encontrado.desejo_link || '';
+        document.getElementById('edit-link-2').value = encontrado.link_2 || '';
+        document.getElementById('edit-link-3').value = encontrado.link_3 || '';
+
+        [1, 2, 3].forEach(idx => {
+          const inputFile = document.getElementById(`edit-foto-${idx}`);
+          if (inputFile) inputFile.value = '';
+        });
+
+        renderizarPreviewsEdicao();
+        renderizarMural();
+      } catch (err) {
+        alert(err.message);
       }
-
-      participanteLogado = encontrado;
-      document.getElementById('box-login').classList.add('hidden');
-      document.getElementById('box-edicao').classList.remove('hidden');
-
-      document.getElementById('user-nome').textContent = encontrado.nome;
-      document.getElementById('edit-texto').value = encontrado.desejo_texto || '';
-      document.getElementById('edit-link').value = encontrado.desejo_link || '';
-      document.getElementById('edit-foto').value = '';
-
-      renderizarMural();
     }
 
     function sair() {
       participanteLogado = null;
+      todosParticipantes = [];
       document.getElementById('input-codigo').value = '';
       document.getElementById('box-edicao').classList.add('hidden');
       document.getElementById('box-login').classList.remove('hidden');
       renderizarMural();
+    }
+
+    async function enviarFotoSeSelecionada(idx, fotoAtualUrl) {
+      const fileInput = document.getElementById(`edit-foto-${idx}`);
+      if (!fileInput || fileInput.files.length === 0) {
+        return fotoAtualUrl || '';
+      }
+
+      const file = fileInput.files[0];
+      const ext = file.name.split('.').pop() || 'jpg';
+      const fileName = `${participanteLogado.id}_foto${idx}_${Date.now()}.${ext}`;
+
+      const { error: uploadError } = await supabaseClient.storage
+        .from('fotos-presentes')
+        .upload(fileName, file, { upsert: true });
+
+      if (uploadError) {
+        throw new Error(`Erro ao enviar Foto ${idx}: ${uploadError.message}`);
+      }
+
+      const { data: publicUrlData } = supabaseClient.storage
+        .from('fotos-presentes')
+        .getPublicUrl(fileName);
+
+      return publicUrlData.publicUrl;
     }
 
     async function salvarMinhaSugestao() {
@@ -239,73 +411,65 @@
       btn.textContent = 'Salvando...';
       status.classList.add('hidden');
 
-      const texto = document.getElementById('edit-texto').value.trim();
-      let link = document.getElementById('edit-link').value.trim();
-      if (link && !link.startsWith('http://') && !link.startsWith('https://')) {
-        link = 'https://' + link;
-      }
+      try {
+        const texto = document.getElementById('edit-texto').value.trim();
+        const link1 = normalizarLink(document.getElementById('edit-link-1').value);
+        const link2 = normalizarLink(document.getElementById('edit-link-2').value);
+        const link3 = normalizarLink(document.getElementById('edit-link-3').value);
 
-      let fotoUrl = participanteLogado.desejo_foto_url;
-      const fileInput = document.getElementById('edit-foto');
+        const foto1Url = await enviarFotoSeSelecionada(1, participanteLogado.foto_1_url || participanteLogado.desejo_foto_url);
+        const foto2Url = await enviarFotoSeSelecionada(2, participanteLogado.foto_2_url);
+        const foto3Url = await enviarFotoSeSelecionada(3, participanteLogado.foto_3_url);
 
-      if (fileInput.files.length > 0) {
-        const file = fileInput.files[0];
-        const ext = file.name.split('.').pop();
-        const fileName = `${participanteLogado.id}_${Date.now()}.${ext}`;
+        const { error } = await supabaseClient
+          .from('participantes')
+          .update({
+            desejo_texto: texto,
+            link_1: link1,
+            link_2: link2,
+            link_3: link3,
+            foto_1_url: foto1Url,
+            foto_2_url: foto2Url,
+            foto_3_url: foto3Url
+          })
+          .eq('id', participanteLogado.id);
 
-        const { error: uploadError } = await supabaseClient.storage
-          .from('fotos-presentes')
-          .upload(fileName, file, { upsert: true });
-
-        if (uploadError) {
-          alert('Erro ao enviar imagem: ' + uploadError.message);
-          btn.disabled = false;
-          btn.textContent = 'Salvar Minha Sugestão';
-          return;
+        if (error) {
+          throw new Error('Erro ao salvar no banco: ' + error.message);
         }
 
-        const { data: publicUrlData } = supabaseClient.storage
-          .from('fotos-presentes')
-          .getPublicUrl(fileName);
+        [1, 2, 3].forEach(idx => {
+          const inputFile = document.getElementById(`edit-foto-${idx}`);
+          if (inputFile) inputFile.value = '';
+        });
 
-        fotoUrl = publicUrlData.publicUrl;
+        status.classList.remove('hidden');
+        setTimeout(() => status.classList.add('hidden'), 4000);
+        await carregarParticipantes();
+      } catch (err) {
+        alert(err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Salvar Minha Sugestão';
       }
-
-      const { error } = await supabaseClient
-        .from('participantes')
-        .update({
-          desejo_texto: texto,
-          desejo_link: link,
-          desejo_foto_url: fotoUrl
-        })
-        .eq('id', participanteLogado.id);
-
-      btn.disabled = false;
-      btn.textContent = 'Salvar Minha Sugestão';
-
-      if (error) {
-        alert('Erro ao salvar: ' + error.message);
-        return;
-      }
-
-      participanteLogado.desejo_texto = texto;
-      participanteLogado.desejo_link = link;
-      participanteLogado.desejo_foto_url = fotoUrl;
-
-      status.classList.remove('hidden');
-      setTimeout(() => status.classList.add('hidden'), 4000);
-      await carregarParticipantes();
     }
 
-    function abrirModalAdmin() {
+    async function abrirModalAdmin() {
       const senha = prompt('Digite a senha do organizador:');
       if (senha !== SENHA_ADMIN) return alert('Senha incorreta.');
+      adminAutenticado = true;
       document.getElementById('modal-admin').classList.remove('hidden');
       document.getElementById('modal-admin').classList.add('flex');
-      renderizarListaAdmin();
+      try {
+        await buscarDadosSupabase();
+        renderizarListaAdmin();
+      } catch (err) {
+        alert(err.message);
+      }
     }
 
     function fecharModalAdmin() {
+      adminAutenticado = false;
       document.getElementById('modal-admin').classList.add('hidden');
       document.getElementById('modal-admin').classList.remove('flex');
     }
@@ -344,7 +508,7 @@
 
     function copiarConvite(nome, codigo) {
       const urlSite = window.location.origin;
-      const msg = `Olá *${nome}*! 🎁\nAcesse o mural do nosso Amigo Oculto: ${urlSite}\nUse seu código exclusivo *${codigo}* para cadastrar sua dica de presente!`;
+      const msg = `Olá *${nome}*! 🎁\nAcesse nosso Amigo Oculto: ${urlSite}\nUse seu código exclusivo *${codigo}* para ver a lista da galera e cadastrar sua dica de presente!`;
       navigator.clipboard.writeText(msg);
       alert(`Convite de ${nome} copiado! Agora é só colar no WhatsApp.`);
     }
@@ -359,11 +523,11 @@
             <span class="ml-2 text-xs font-mono bg-amber-100 text-amber-800 px-2 py-0.5 rounded font-bold">${p.codigo}</span>
           </div>
           <div class="flex gap-2">
-            <button onclick="copiarConvite('${p.nome.replace(/'/g, "\\'")}', '${p.codigo}')"
+            <button type="button" onclick="copiarConvite('${p.nome.replace(/'/g, "\\'")}', '${p.codigo}')"
               class="text-xs bg-emerald-600 hover:bg-emerald-700 text-white px-2.5 py-1 rounded">
               Copiar Zap
             </button>
-            <button onclick="removerParticipante('${p.id}', '${p.nome.replace(/'/g, "\\'")}')"
+            <button type="button" onclick="removerParticipante('${p.id}', '${p.nome.replace(/'/g, "\\'")}')"
               class="text-xs bg-red-100 hover:bg-red-200 text-red-700 px-2.5 py-1 rounded">
               Excluir
             </button>
