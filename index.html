@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Amigo Oculto - Mural de Desejos</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body class="bg-slate-100 text-slate-800 min-h-screen font-sans">
+
+  <!-- Cabeçalho -->
+  <header class="bg-indigo-700 text-white shadow-md">
+    <div class="max-w-5xl mx-auto px-4 py-5 flex flex-col sm:flex-row justify-between items-center gap-4">
+      <div>
+        <h1 class="text-2xl font-bold tracking-tight">🎁 Amigo Oculto da Equipe</h1>
+        <p class="text-indigo-200 text-sm">Veja o que cada pessoa quer ganhar e cadastre sua dica!</p>
+      </div>
+      <button onclick="abrirModalAdmin()" class="text-xs bg-indigo-800 hover:bg-indigo-900 px-3 py-2 rounded-lg border border-indigo-500 transition">
+        ⚙️ Área do Organizador
+      </button>
+    </div>
+  </header>
+
+  <main class="max-w-5xl mx-auto px-4 py-6 space-y-6">
+
+    <!-- Barra de Login por Código Individual -->
+    <section class="bg-white p-5 rounded-xl shadow-sm border border-slate-200">
+      <div id="box-login" class="flex flex-col sm:flex-row items-center justify-between gap-4">
+        <div>
+          <h2 class="font-semibold text-lg text-slate-800">Quer cadastrar ou editar seu presente?</h2>
+          <p class="text-sm text-slate-500">Digite o código individual que você recebeu do organizador.</p>
+        </div>
+        <div class="flex w-full sm:w-auto gap-2">
+          <input type="text" id="input-codigo" placeholder="Ex: 4829" maxlength="8"
+            class="uppercase tracking-widest font-bold text-center border border-slate-300 rounded-lg px-4 py-2 w-full sm:w-40 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          <button onclick="entrarComCodigo()"
+            class="bg-indigo-600 hover:bg-indigo-700 text-white font-medium px-5 py-2 rounded-lg transition whitespace-nowrap">
+            Entrar
+          </button>
+        </div>
+      </div>
+
+      <!-- Área Logada do Participante (Oculta inicialmente) -->
+      <div id="box-edicao" class="hidden space-y-4">
+        <div class="flex justify-between items-center border-b pb-3">
+          <div>
+            <span class="text-xs uppercase font-bold text-indigo-600 bg-indigo-50 px-2 py-1 rounded">Modo de Edição Liberado</span>
+            <h2 class="text-xl font-bold mt-1">Olá, <span id="user-nome"></span>!</h2>
+          </div>
+          <button onclick="sair()" class="text-sm text-slate-500 hover:text-red-600 underline">Sair</button>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-sm font-medium text-slate-700 mb-1">O que você gostaria de ganhar? (Detalhes, tamanho, cor...)</label>
+            <textarea id="edit-texto" rows="3" placeholder="Ex: Camiseta preta básica tamanho M, ou livro de suspense..."
+              class="w-full border border-slate-300 rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-none"></textarea>
+          </div>
+
+          <div class="space-y-3">
+            <div>
+              <label class="block text-sm font-medium text-slate-700 mb-1">Link do produto (Shopee, Mercado Livre, Amazon...)</label>
+              <input type="url" id="edit-link" placeholder="https://shopee.com.br/..."
+                class="w-full border border-slate-300 rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-none" />
+            </div>
+
+            <div>
+              <label class="block text-sm font-medium text-slate-700 mb-1">Foto de referência (Opcional)</label>
+              <input type="file" id="edit-foto" accept="image/*"
+                class="w-full text-sm text-slate-500 file:mr-3 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100" />
+            </div>
+          </div>
+        </div>
+
+        <div class="flex justify-end items-center gap-3 pt-2">
+          <span id="status-salvamento" class="text-sm text-emerald-600 font-medium hidden">✅ Sugestão salva com sucesso!</span>
+          <button id="btn-salvar" onclick="salvarMinhaSugestao()"
+            class="bg-emerald-600 hover:bg-emerald-700 text-white font-semibold px-6 py-2.5 rounded-lg shadow-sm transition">
+            Salvar Minha Sugestão
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Mural Geral de Todos os Participantes -->
+    <section>
+      <div class="flex items-center justify-between mb-4">
+        <h2 class="text-xl font-bold text-slate-800">📋 Lista de Sugestões da Galera</h2>
+        <button onclick="carregarParticipantes()" class="text-sm text-indigo-600 hover:underline">🔄 Atualizar lista</button>
+      </div>
+
+      <div id="grid-participantes" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+        <p class="text-slate-500 text-sm col-span-full text-center py-8">Carregando participantes...</p>
+      </div>
+    </section>
+  </main>
+
+  <!-- Modal Admin (Cadastro de Participantes) -->
+  <div id="modal-admin" class="fixed inset-0 bg-black/60 hidden items-center justify-center p-4 z-50">
+    <div class="bg-white rounded-xl max-w-lg w-full p-6 space-y-4 max-h-[90vh] overflow-y-auto">
+      <div class="flex justify-between items-center border-b pb-3">
+        <h3 class="text-lg font-bold">⚙️ Painel do Organizador</h3>
+        <button onclick="fecharModalAdmin()" class="text-slate-400 hover:text-slate-700 font-bold text-xl">&times;</button>
+      </div>
+
+      <div class="flex gap-2">
+        <input type="text" id="novo-nome" placeholder="Nome do participante"
+          class="flex-1 border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        <button onclick="cadastrarParticipante()"
+          class="bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold px-4 py-2 rounded-lg">
+          + Adicionar
+        </button>
+      </div>
+
+      <div class="border-t pt-3">
+        <h4 class="text-xs font-bold uppercase text-slate-400 mb-2">Participantes & Códigos Gerados</h4>
+        <div id="lista-admin" class="space-y-2 text-sm"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =================================================================
+    // CONFIGURAÇÃO DO SUPABASE
+    // =================================================================
+    const SUPABASE_URL = 'https://qkhwnfjdxcaxbtwjrjml.supabase.co';
+    const SUPABASE_ANON_KEY = 'sb_publishable_mX5v-Gj_LWRvIPpmk10eYQ_t1bpuery';
+    const SENHA_ADMIN = 'admin123'; // Troque para a senha que você preferir
+    // =================================================================
+
+    const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    let participanteLogado = null;
+    let todosParticipantes = [];
+
+    window.addEventListener('DOMContentLoaded', () => {
+      carregarParticipantes();
+    });
+
+    async function carregarParticipantes() {
+      const { data, error } = await supabaseClient
+        .from('participantes')
+        .select('*')
+        .order('nome', { ascending: true });
+
+      if (error) {
+        console.error(error);
+        document.getElementById('grid-participantes').innerHTML =
+          `<p class="text-red-500 col-span-full text-center">Erro ao conectar com o Supabase. Verifique se o script SQL foi executado e se a URL/Chave estão corretas.</p>`;
+        return;
+      }
+
+      todosParticipantes = data || [];
+      renderizarMural();
+      renderizarListaAdmin();
+    }
+
+    function renderizarMural() {
+      const grid = document.getElementById('grid-participantes');
+      if (todosParticipantes.length === 0) {
+        grid.innerHTML = `<p class="text-slate-500 col-span-full text-center py-8">Nenhum participante cadastrado ainda.</p>`;
+        return;
+      }
+
+      grid.innerHTML = todosParticipantes.map(p => {
+        const temDica = p.desejo_texto || p.desejo_link || p.desejo_foto_url;
+        const ehMeuCard = participanteLogado && participanteLogado.id === p.id;
+
+        return `
+          <div class="bg-white rounded-xl shadow-sm border ${ehMeuCard ? 'border-indigo-500 ring-2 ring-indigo-100' : 'border-slate-200'} overflow-hidden flex flex-col justify-between">
+            <div>
+              ${p.desejo_foto_url ? `
+                <a href="${p.desejo_foto_url}" target="_blank" title="Clique para ampliar">
+                  <img src="${p.desejo_foto_url}" alt="Sugestão de ${p.nome}" class="w-full h-48 object-cover border-b border-slate-100" />
+                </a>
+              ` : ''}
+              <div class="p-5">
+                <div class="flex justify-between items-start gap-2 mb-2">
+                  <h3 class="font-bold text-lg text-slate-800">${p.nome}</h3>
+                  ${ehMeuCard ? '<span class="text-[11px] bg-indigo-100 text-indigo-700 font-bold px-2 py-0.5 rounded">VOCÊ</span>' : ''}
+                </div>
+
+                ${temDica ? `
+                  <p class="text-slate-600 text-sm whitespace-pre-line">${p.desejo_texto || '<span class="italic text-slate-400">Sem descrição em texto.</span>'}</p>
+                ` : `
+                  <p class="text-slate-400 italic text-sm">Ainda não cadastrou nenhuma dica de presente...</p>
+                `}
+              </div>
+            </div>
+
+            ${p.desejo_link ? `
+              <div class="px-5 pb-4 pt-1">
+                <a href="${p.desejo_link}" target="_blank" rel="noopener noreferrer"
+                  class="block w-full text-center bg-slate-800 hover:bg-slate-900 text-white text-sm font-medium py-2 px-3 rounded-lg transition">
+                  🔗 Ver Link do Presente
+                </a>
+              </div>
+            ` : ''}
+          </div>
+        `;
+      }).join('');
+    }
+
+    function entrarComCodigo() {
+      const codigoDigitado = document.getElementById('input-codigo').value.trim().toUpperCase();
+      if (!codigoDigitado) return alert('Digite seu código!');
+
+      const encontrado = todosParticipantes.find(p => p.codigo.toUpperCase() === codigoDigitado);
+      if (!encontrado) {
+        return alert('Código inválido! Verifique com o organizador.');
+      }
+
+      participanteLogado = encontrado;
+      document.getElementById('box-login').classList.add('hidden');
+      document.getElementById('box-edicao').classList.remove('hidden');
+
+      document.getElementById('user-nome').textContent = encontrado.nome;
+      document.getElementById('edit-texto').value = encontrado.desejo_texto || '';
+      document.getElementById('edit-link').value = encontrado.desejo_link || '';
+      document.getElementById('edit-foto').value = '';
+
+      renderizarMural();
+    }
+
+    function sair() {
+      participanteLogado = null;
+      document.getElementById('input-codigo').value = '';
+      document.getElementById('box-edicao').classList.add('hidden');
+      document.getElementById('box-login').classList.remove('hidden');
+      renderizarMural();
+    }
+
+    async function salvarMinhaSugestao() {
+      if (!participanteLogado) return;
+
+      const btn = document.getElementById('btn-salvar');
+      const status = document.getElementById('status-salvamento');
+      btn.disabled = true;
+      btn.textContent = 'Salvando...';
+      status.classList.add('hidden');
+
+      const texto = document.getElementById('edit-texto').value.trim();
+      let link = document.getElementById('edit-link').value.trim();
+      if (link && !link.startsWith('http://') && !link.startsWith('https://')) {
+        link = 'https://' + link;
+      }
+
+      let fotoUrl = participanteLogado.desejo_foto_url;
+      const fileInput = document.getElementById('edit-foto');
+
+      if (fileInput.files.length > 0) {
+        const file = fileInput.files[0];
+        const ext = file.name.split('.').pop();
+        const fileName = `${participanteLogado.id}_${Date.now()}.${ext}`;
+
+        const { error: uploadError } = await supabaseClient.storage
+          .from('fotos-presentes')
+          .upload(fileName, file, { upsert: true });
+
+        if (uploadError) {
+          alert('Erro ao enviar imagem: ' + uploadError.message);
+          btn.disabled = false;
+          btn.textContent = 'Salvar Minha Sugestão';
+          return;
+        }
+
+        const { data: publicUrlData } = supabaseClient.storage
+          .from('fotos-presentes')
+          .getPublicUrl(fileName);
+
+        fotoUrl = publicUrlData.publicUrl;
+      }
+
+      const { error } = await supabaseClient
+        .from('participantes')
+        .update({
+          desejo_texto: texto,
+          desejo_link: link,
+          desejo_foto_url: fotoUrl
+        })
+        .eq('id', participanteLogado.id);
+
+      btn.disabled = false;
+      btn.textContent = 'Salvar Minha Sugestão';
+
+      if (error) {
+        alert('Erro ao salvar: ' + error.message);
+        return;
+      }
+
+      participanteLogado.desejo_texto = texto;
+      participanteLogado.desejo_link = link;
+      participanteLogado.desejo_foto_url = fotoUrl;
+
+      status.classList.remove('hidden');
+      setTimeout(() => status.classList.add('hidden'), 4000);
+      await carregarParticipantes();
+    }
+
+    function abrirModalAdmin() {
+      const senha = prompt('Digite a senha do organizador:');
+      if (senha !== SENHA_ADMIN) return alert('Senha incorreta.');
+      document.getElementById('modal-admin').classList.remove('hidden');
+      document.getElementById('modal-admin').classList.add('flex');
+      renderizarListaAdmin();
+    }
+
+    function fecharModalAdmin() {
+      document.getElementById('modal-admin').classList.add('hidden');
+      document.getElementById('modal-admin').classList.remove('flex');
+    }
+
+    function gerarCodigoUnico() {
+      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+      let code = '';
+      for (let i = 0; i < 4; i++) code += chars.charAt(Math.floor(Math.random() * chars.length));
+      return code;
+    }
+
+    async function cadastrarParticipante() {
+      const input = document.getElementById('novo-nome');
+      const nome = input.value.trim();
+      if (!nome) return;
+
+      const codigo = gerarCodigoUnico();
+      const { error } = await supabaseClient
+        .from('participantes')
+        .insert([{ nome, codigo }]);
+
+      if (error) {
+        alert('Erro ao cadastrar: ' + error.message);
+        return;
+      }
+
+      input.value = '';
+      await carregarParticipantes();
+    }
+
+    async function removerParticipante(id, nome) {
+      if (!confirm(`Remover ${nome} da lista?`)) return;
+      await supabaseClient.from('participantes').delete().eq('id', id);
+      await carregarParticipantes();
+    }
+
+    function copiarConvite(nome, codigo) {
+      const urlSite = window.location.origin;
+      const msg = `Olá *${nome}*! 🎁\nAcesse o mural do nosso Amigo Oculto: ${urlSite}\nUse seu código exclusivo *${codigo}* para cadastrar sua dica de presente!`;
+      navigator.clipboard.writeText(msg);
+      alert(`Convite de ${nome} copiado! Agora é só colar no WhatsApp.`);
+    }
+
+    function renderizarListaAdmin() {
+      const lista = document.getElementById('lista-admin');
+      if (!lista) return;
+      lista.innerHTML = todosParticipantes.map(p => `
+        <div class="flex items-center justify-between bg-slate-50 p-2.5 rounded-lg border">
+          <div>
+            <span class="font-semibold">${p.nome}</span>
+            <span class="ml-2 text-xs font-mono bg-amber-100 text-amber-800 px-2 py-0.5 rounded font-bold">${p.codigo}</span>
+          </div>
+          <div class="flex gap-2">
+            <button onclick="copiarConvite('${p.nome.replace(/'/g, "\\'")}', '${p.codigo}')"
+              class="text-xs bg-emerald-600 hover:bg-emerald-700 text-white px-2.5 py-1 rounded">
+              Copiar Zap
+            </button>
+            <button onclick="removerParticipante('${p.id}', '${p.nome.replace(/'/g, "\\'")}')"
+              class="text-xs bg-red-100 hover:bg-red-200 text-red-700 px-2.5 py-1 rounded">
+              Excluir
+            </button>
+          </div>
+        </div>
+      `).join('');
+    }
+  </script>
+</body>
+</html>
