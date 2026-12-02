@@ -243,9 +243,14 @@
       if (!confirm(`Remover a Foto ${idx}?`)) return;
 
       const campo = `foto_${idx}_url`;
+      const payload = { [campo]: '' };
+      if (idx === 1) {
+        payload.desejo_foto_url = '';
+      }
+
       const { error } = await supabaseClient
         .from('participantes')
-        .update({ [campo]: '' })
+        .update(payload)
         .eq('id', participanteLogado.id);
 
       if (error) {
@@ -254,8 +259,16 @@
       }
 
       participanteLogado[campo] = '';
+      if (idx === 1) {
+        participanteLogado.desejo_foto_url = '';
+      }
+
+      const inputFile = document.getElementById(`edit-foto-${idx}`);
+      if (inputFile) inputFile.value = '';
+
       renderizarPreviewsEdicao();
       await carregarParticipantes();
+      alert(`Foto ${idx} removida!`);
     }
 
     function renderizarMural() {
@@ -352,7 +365,7 @@
 
         document.getElementById('user-nome').textContent = encontrado.nome;
         document.getElementById('edit-texto').value = encontrado.desejo_texto || '';
-        document.getElementById('edit-link-1').value = encontrado.link_1 || encontrado.desejo_link || '';
+        document.getElementById('edit-link-1').value = encontrado.link_1 || '';
         document.getElementById('edit-link-2').value = encontrado.link_2 || '';
         document.getElementById('edit-link-3').value = encontrado.link_3 || '';
 
@@ -417,7 +430,7 @@
         const link2 = normalizarLink(document.getElementById('edit-link-2').value);
         const link3 = normalizarLink(document.getElementById('edit-link-3').value);
 
-        const foto1Url = await enviarFotoSeSelecionada(1, participanteLogado.foto_1_url || participanteLogado.desejo_foto_url);
+        const foto1Url = await enviarFotoSeSelecionada(1, participanteLogado.foto_1_url);
         const foto2Url = await enviarFotoSeSelecionada(2, participanteLogado.foto_2_url);
         const foto3Url = await enviarFotoSeSelecionada(3, participanteLogado.foto_3_url);
 
@@ -425,6 +438,8 @@
           .from('participantes')
           .update({
             desejo_texto: texto,
+            desejo_link: '',
+            desejo_foto_url: '',
             link_1: link1,
             link_2: link2,
             link_3: link3,
